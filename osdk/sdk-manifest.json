@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-oil-refining-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiOilRefining",
+  "ontologySha256": "08a53f10f4a4f97361580239c550fa804e2d1cd76c5e685b13943ae86b183a0f",
+  "ontologyMetadataSha256": "0b3d26a0c3952fc08e661cfe80cc392092568b182b2ec511f2da06b35da40638",
+  "sdkTreeSha256": "4ef68bce7e92df2fc9602d38e1c18272e1f3b0eb075759435ab5d1638338928b",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "03071080fbff44f67818623e5ce5a395c9b632167375e6cf340d86fbcd588e30"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "81207a3280ec3fdb211603a5aa1e1ee9fd59e3a23b2723b2ecc171904e5e5ad2"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "89c99f4c637e9f08be086121a24ea46a776aa0cf8d1cf1ced09a973d62cc8ecc"
+    },
+    {
+      "path": "sdk/ontology/actions/auditAttestationGatePolicy.ts",
+      "sha256": "c605d1f99bc910c249bb81bd5c2e0abcf9cfc25751fcdbbf0d2a43b7986f5b57"
+    },
+    {
+      "path": "sdk/ontology/actions/blockNewWorkOnLegacy.ts",
+      "sha256": "0caf75941d99636a7288fc0aa0fdf8eb74ad18b90d85e55e64623bec4db2404c"
+    },
+    {
+      "path": "sdk/ontology/actions/confirmSupersessionBoundary.ts",
+      "sha256": "8c1d5b49a945fedcbfa818cbe93b49b639bf2681758beeb2e0f00c64148e1354"
+    },
+    {
+      "path": "sdk/ontology/actions/registerYieldModelGap.ts",
+      "sha256": "034e285a5dc0bd4c37f0953154d14865c2d70e966d1bab20e635ee6dc1fba5cf"
+    },
+    {
+      "path": "sdk/ontology/actions/verifyActorDescriptorIntegrity.ts",
+      "sha256": "cd8c9ce4c7023a7b9993dca1516dcbafee1651641f7ece423d01f85f864ebe6b"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "f1f3b267ffdd809843a96d4679644827553c62814cc8aa4908642b7522dec768"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "b13237a1b56511e262e96965cfa3080e5f0dc7564deb3bc2c5cfd91728b9c315"
+    },
+    {
+      "path": "sdk/ontology/objects/ActorDescriptor.ts",
+      "sha256": "3df4bedd0be9b6a57cd5a182edf46b970b3de5b3b9489f685d1cc419ac1a8499"
+    },
+    {
+      "path": "sdk/ontology/objects/AttestationGate.ts",
+      "sha256": "7a7f1a1ab2428d3b06f255083419c827fc65be9e6683c3146789811a0fad2b1e"
+    },
+    {
+      "path": "sdk/ontology/objects/MigrationRecord.ts",
+      "sha256": "45829524a99088dce0149da5d6cbbc564b9751fa9f7caa952a46306a1f9309ad"
+    },
+    {
+      "path": "sdk/ontology/objects/PipelineSegment.ts",
+      "sha256": "610ad8e30282e5d2364db7ef16899c55f55de2a3bd99f35f20907a7979685e5d"
+    },
+    {
+      "path": "sdk/ontology/objects/RepositoryArtifact.ts",
+      "sha256": "85f965832bdb1ae3ca3c24d51fb581ca68c59a8ac96bf24a750dcd7c60c859e0"
+    },
+    {
+      "path": "sdk/ontology/objects/YieldModelDeclaration.ts",
+      "sha256": "8fa62f38a384515b0fb5538d95443eef2b18aefbe4c01d28d2a7f9752f49db1c"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}

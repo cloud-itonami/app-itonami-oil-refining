@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace confirmSupersessionBoundary {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    allowsNewWork: {
-      displayName: 'AllowsNewWork';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,26 +47,50 @@ export namespace confirmSupersessionBoundary {
       nullable: false;
       type: 'string';
     };
-    legacyActorId: {
-      displayName: 'LegacyActorId';
+    migrationDate: {
+      displayName: 'MigrationDate';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    migrationId: {
+      displayName: 'MigrationId';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    migrationStatus: {
-      displayName: 'MigrationStatus';
+    migrationNotesDigest: {
+      displayName: 'MigrationNotesDigest';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    successorActorId: {
-      displayName: 'SuccessorActorId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sourceActor: {
+      displayName: 'SourceActor';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    successorManifestPath: {
-      displayName: 'SuccessorManifestPath';
+    status: {
+      displayName: 'Status';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    targetActor: {
+      displayName: 'TargetActor';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -83,19 +107,13 @@ export namespace confirmSupersessionBoundary {
       nullable: false;
       type: 'string';
     };
-    verifiedAt: {
-      displayName: 'VerifiedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
   };
 
   /**
-   * Re-confirm that the successor actor kamado still declares :actor/supersedes for this legacy actor and update verifiedAt.
+   * Confirm that the successor actor (kamado) has declared :actor/supersedes and lock the migration record.
    */
   export interface Params {
-    readonly allowsNewWork?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -107,25 +125,31 @@ export namespace confirmSupersessionBoundary {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly legacyActorId: ActionParam.PrimitiveType<'string'>;
+    readonly migrationDate?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly migrationStatus?: ActionParam.PrimitiveType<'string'> | null;
+    readonly migrationId: ActionParam.PrimitiveType<'string'>;
 
-    readonly successorActorId: ActionParam.PrimitiveType<'string'>;
+    readonly migrationNotesDigest?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly successorManifestPath: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sourceActor: ActionParam.PrimitiveType<'string'>;
+
+    readonly status?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly targetActor: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly verifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Re-confirm that the successor actor kamado still declares :actor/supersedes for this legacy actor and update verifiedAt.
+     * Confirm that the successor actor (kamado) has declared :actor/supersedes and lock the migration record.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: confirmSupersessionBoundary.Params,
@@ -140,30 +164,33 @@ export namespace confirmSupersessionBoundary {
 }
 
 /**
- * Re-confirm that the successor actor kamado still declares :actor/supersedes for this legacy actor and update verifiedAt.
+ * Confirm that the successor actor (kamado) has declared :actor/supersedes and lock the migration record.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"boolean">} [allowsNewWork]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} legacyActorId
- * @param {ActionParam.PrimitiveType<"string">} [migrationStatus]
- * @param {ActionParam.PrimitiveType<"string">} successorActorId
- * @param {ActionParam.PrimitiveType<"string">} successorManifestPath
+ * @param {ActionParam.PrimitiveType<"timestamp">} [migrationDate]
+ * @param {ActionParam.PrimitiveType<"string">} migrationId
+ * @param {ActionParam.PrimitiveType<"string">} [migrationNotesDigest]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} sourceActor
+ * @param {ActionParam.PrimitiveType<"string">} [status]
+ * @param {ActionParam.PrimitiveType<"string">} targetActor
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"timestamp">} [verifiedAt]
  */
 export interface confirmSupersessionBoundary extends ActionDefinition<confirmSupersessionBoundary.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'confirmSupersessionBoundary';
-    description: 'Re-confirm that the successor actor kamado still declares :actor/supersedes for this legacy actor and update verifiedAt.';
+    description: 'Confirm that the successor actor (kamado) has declared :actor/supersedes and lock the migration record.';
     displayName: 'Confirm Supersession Boundary';
     modifiedEntities: {
       MigrationRecord: {

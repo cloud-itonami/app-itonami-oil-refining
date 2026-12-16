@@ -4,6 +4,9 @@ import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { AttestationGate } from './AttestationGate.js';
 import type { MigrationRecord } from './MigrationRecord.js';
 import type { PipelineSegment } from './PipelineSegment.js';
+import type { YieldModelDeclaration } from './YieldModelDeclaration.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,23 +23,29 @@ import type {
 export namespace ActorDescriptor {
   export type PropertyKeys =
     | 'actorId'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'declaredSegment'
-    | 'didDocumentSizeBytes'
+    | 'didDocumentDigest'
+    | 'displayName'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isSuperseded'
-    | 'lastVerifiedAt'
-    | 'manifestSizeBytes'
+    | 'manifestDigest'
+    | 'ontologyVerificationState'
+    | 'pipelineSegment'
+    | 'repositoryAnchorId'
+    | 'supersededBy'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly attestationGates: AttestationGate.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly gates: AttestationGate.ObjectSet;
     readonly migrationRecords: MigrationRecord.ObjectSet;
-    readonly pipelineSegments: $SingleLinkAccessor<PipelineSegment>;
+    readonly pipelineSegments: PipelineSegment.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly yieldModelDeclarations: YieldModelDeclaration.ObjectSet;
   }
 
   export interface Props {
@@ -49,21 +58,27 @@ export namespace ActorDescriptor {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DeclaredSegment'
+     *   display name: 'DidDocumentDigest'
      */
-    readonly declaredSegment: $PropType['string'] | undefined;
+    readonly didDocumentDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DidDocumentSizeBytes'
+     *   display name: 'DisplayName'
      */
-    readonly didDocumentSizeBytes: $PropType['integer'] | undefined;
+    readonly displayName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -91,21 +106,33 @@ export namespace ActorDescriptor {
     /**
      *   property status: active
      *
-     *   display name: 'IsSuperseded'
+     *   display name: 'ManifestDigest'
      */
-    readonly isSuperseded: $PropType['boolean'] | undefined;
+    readonly manifestDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastVerifiedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastVerifiedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ManifestSizeBytes'
+     *   display name: 'PipelineSegment'
      */
-    readonly manifestSizeBytes: $PropType['integer'] | undefined;
+    readonly pipelineSegment: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SupersededBy'
+     */
+    readonly supersededBy: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -148,7 +175,7 @@ export interface ActorDescriptor extends $ObjectTypeDefinition {
     strictProps: ActorDescriptor.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ActorDescriptor';
-    description: 'The JSON-LD manifest that declares what the oil-refining actor is, what it requires, and which pipeline it owns.';
+    description: 'The JSON-LD manifest declaring what the oil-refining actor is, what it requires, and which pipeline segment it owns.';
     displayName: 'Actor Descriptor';
     icon: {
       type: 'blueprint';
@@ -157,15 +184,18 @@ export interface ActorDescriptor extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      attestationGates: $ObjectMetadata.Link<AttestationGate, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      gates: $ObjectMetadata.Link<AttestationGate, true>;
       migrationRecords: $ObjectMetadata.Link<MigrationRecord, true>;
-      pipelineSegments: $ObjectMetadata.Link<PipelineSegment, false>;
+      pipelineSegments: $ObjectMetadata.Link<PipelineSegment, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      yieldModelDeclarations: $ObjectMetadata.Link<YieldModelDeclaration, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -180,21 +210,27 @@ export interface ActorDescriptor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DeclaredSegment'
+       *   display name: 'DidDocumentDigest'
        */
-      declaredSegment: $PropertyDef<'string', 'nullable', 'single'>;
+      didDocumentDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DidDocumentSizeBytes'
+       *   display name: 'DisplayName'
        */
-      didDocumentSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      displayName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -222,21 +258,33 @@ export interface ActorDescriptor extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSuperseded'
+       *   display name: 'ManifestDigest'
        */
-      isSuperseded: $PropertyDef<'boolean', 'nullable', 'single'>;
+      manifestDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastVerifiedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastVerifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ManifestSizeBytes'
+       *   display name: 'PipelineSegment'
        */
-      manifestSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      pipelineSegment: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SupersededBy'
+       */
+      supersededBy: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

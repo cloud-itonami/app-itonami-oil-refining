@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { ActorDescriptor } from './ActorDescriptor.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,33 +17,45 @@ import type {
 
 export namespace YieldModelDeclaration {
   export type PropertyKeys =
-    | 'conceptName'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'declarationTimestamp'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'existsInRepo'
-    | 'expectedFields'
     | 'governanceStatus'
-    | 'mentionedInProseOnly'
+    | 'hasGraphAccess'
+    | 'hasOperationalData'
+    | 'modelId'
+    | 'modelScope'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
-  export type Links = {};
+  export interface Links {
+    readonly declaringActor: $SingleLinkAccessor<ActorDescriptor>;
+  }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ConceptName'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly conceptName: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DeclarationTimestamp'
+     */
+    readonly declarationTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -64,27 +77,45 @@ export namespace YieldModelDeclaration {
     /**
      *   property status: active
      *
-     *   display name: 'ExistsInRepo'
-     */
-    readonly existsInRepo: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ExpectedFields'
-     */
-    readonly expectedFields: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MentionedInProseOnly'
+     *   display name: 'HasGraphAccess'
      */
-    readonly mentionedInProseOnly: $PropType['boolean'] | undefined;
+    readonly hasGraphAccess: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'HasOperationalData'
+     */
+    readonly hasOperationalData: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ModelId'
+     */
+    readonly modelId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ModelScope'
+     */
+    readonly modelScope: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -127,7 +158,7 @@ export interface YieldModelDeclaration extends $ObjectTypeDefinition {
     strictProps: YieldModelDeclaration.StrictProps;
     requiredProps: 'entityId';
     apiName: 'YieldModelDeclaration';
-    description: 'A declaration of what a yield (歩留まり) data model would look like if it existed — currently absent from the repository.';
+    description: 'Declaration of the yield (歩留まり) data model scope — what is declared versus what is absent.';
     displayName: 'Yield Model Declaration';
     icon: {
       type: 'blueprint';
@@ -136,12 +167,14 @@ export interface YieldModelDeclaration extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
-    links: {};
+    links: {
+      declaringActor: $ObjectMetadata.Link<ActorDescriptor, false>;
+    };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
@@ -149,15 +182,21 @@ export interface YieldModelDeclaration extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ConceptName'
+       *   display name: 'CanonicalTargetId'
        */
-      conceptName: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DeclarationTimestamp'
+       */
+      declarationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,27 +218,45 @@ export interface YieldModelDeclaration extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExistsInRepo'
-       */
-      existsInRepo: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ExpectedFields'
-       */
-      expectedFields: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MentionedInProseOnly'
+       *   display name: 'HasGraphAccess'
        */
-      mentionedInProseOnly: $PropertyDef<'boolean', 'nullable', 'single'>;
+      hasGraphAccess: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'HasOperationalData'
+       */
+      hasOperationalData: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ModelId'
+       */
+      modelId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ModelScope'
+       */
+      modelScope: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

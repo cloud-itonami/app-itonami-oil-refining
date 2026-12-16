@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { PipelineSegment } from './PipelineSegment.js';
+import type { MigrationRecord } from './MigrationRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +17,51 @@ import type {
 
 export namespace RepositoryArtifact {
   export type PropertyKeys =
-    | 'artifactCategory'
+    | 'artifactDigest'
+    | 'artifactPath'
+    | 'artifactSizeBytes'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'filePath'
-    | 'fileSizeBytes'
     | 'governanceStatus'
-    | 'isExecutable'
-    | 'lastModifiedAt'
+    | 'isGoverned'
+    | 'lastVerified'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly pipelineSegments: PipelineSegment.ObjectSet;
+    readonly migrationRecord: $SingleLinkAccessor<MigrationRecord>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactCategory'
+     *   display name: 'ArtifactDigest'
      */
-    readonly artifactCategory: $PropType['string'] | undefined;
+    readonly artifactDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ArtifactPath'
+     */
+    readonly artifactPath: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ArtifactSizeBytes'
+     */
+    readonly artifactSizeBytes: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,33 +89,33 @@ export namespace RepositoryArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'FilePath'
-     */
-    readonly filePath: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'FileSizeBytes'
-     */
-    readonly fileSizeBytes: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsExecutable'
+     *   display name: 'IsGoverned'
      */
-    readonly isExecutable: $PropType['boolean'] | undefined;
+    readonly isGoverned: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastModifiedAt'
+     *   display name: 'LastVerified'
      */
-    readonly lastModifiedAt: $PropType['timestamp'] | undefined;
+    readonly lastVerified: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface RepositoryArtifact extends $ObjectTypeDefinition {
     strictProps: RepositoryArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RepositoryArtifact';
-    description: 'A file or directory artifact tracked within the cloud-itonami/app-itonami-oil-refining repository.';
+    description: 'A tracked artifact within the repository with its integrity digest and governance status.';
     displayName: 'Repository Artifact';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface RepositoryArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      pipelineSegments: $ObjectMetadata.Link<PipelineSegment, true>;
+      migrationRecord: $ObjectMetadata.Link<MigrationRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +182,27 @@ export interface RepositoryArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactCategory'
+       *   display name: 'ArtifactDigest'
        */
-      artifactCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      artifactDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ArtifactPath'
+       */
+      artifactPath: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ArtifactSizeBytes'
+       */
+      artifactSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,33 +230,33 @@ export interface RepositoryArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FilePath'
-       */
-      filePath: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'FileSizeBytes'
-       */
-      fileSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsExecutable'
+       *   display name: 'IsGoverned'
        */
-      isExecutable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isGoverned: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastModifiedAt'
+       *   display name: 'LastVerified'
        */
-      lastModifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastVerified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ActorDescriptor } from './ActorDescriptor.js';
-import type { PipelineSegment } from './PipelineSegment.js';
+import type { RepositoryArtifact } from './RepositoryArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,32 +18,35 @@ import type {
 
 export namespace MigrationRecord {
   export type PropertyKeys =
-    | 'allowsNewWork'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'legacyActorId'
-    | 'migrationStatus'
-    | 'successorActorId'
-    | 'successorManifestPath'
+    | 'migrationDate'
+    | 'migrationId'
+    | 'migrationNotesDigest'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sourceActor'
+    | 'status'
+    | 'targetActor'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'verifiedAt';
+    | 'validationDigest';
 
   export interface Links {
-    readonly actorDescriptor: $SingleLinkAccessor<ActorDescriptor>;
-    readonly pipelineSegments: PipelineSegment.ObjectSet;
+    readonly coveredArtifacts: RepositoryArtifact.ObjectSet;
+    readonly migratedActor: $SingleLinkAccessor<ActorDescriptor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AllowsNewWork'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly allowsNewWork: $PropType['boolean'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -77,27 +80,51 @@ export namespace MigrationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'LegacyActorId'
+     *   display name: 'MigrationDate'
      */
-    readonly legacyActorId: $PropType['string'] | undefined;
+    readonly migrationDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MigrationStatus'
+     *   display name: 'MigrationId'
      */
-    readonly migrationStatus: $PropType['string'] | undefined;
+    readonly migrationId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SuccessorActorId'
+     *   display name: 'MigrationNotesDigest'
      */
-    readonly successorActorId: $PropType['string'] | undefined;
+    readonly migrationNotesDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SuccessorManifestPath'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly successorManifestPath: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceActor'
+     */
+    readonly sourceActor: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Status'
+     */
+    readonly status: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetActor'
+     */
+    readonly targetActor: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -110,12 +137,6 @@ export namespace MigrationRecord {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VerifiedAt'
-     */
-    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -146,7 +167,7 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
     strictProps: MigrationRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MigrationRecord';
-    description: 'A record of the supersession boundary between the legacy oil-refining actor and its successor kamado.';
+    description: 'Record of the supersession boundary — what was migrated, what was not, and the do-not-extend directive.';
     displayName: 'Migration Record';
     icon: {
       type: 'blueprint';
@@ -155,14 +176,14 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      actorDescriptor: $ObjectMetadata.Link<ActorDescriptor, false>;
-      pipelineSegments: $ObjectMetadata.Link<PipelineSegment, true>;
+      coveredArtifacts: $ObjectMetadata.Link<RepositoryArtifact, true>;
+      migratedActor: $ObjectMetadata.Link<ActorDescriptor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -171,9 +192,9 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AllowsNewWork'
+       *   display name: 'CanonicalTargetId'
        */
-      allowsNewWork: $PropertyDef<'boolean', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,27 +228,51 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LegacyActorId'
+       *   display name: 'MigrationDate'
        */
-      legacyActorId: $PropertyDef<'string', 'nullable', 'single'>;
+      migrationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MigrationStatus'
+       *   display name: 'MigrationId'
        */
-      migrationStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      migrationId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SuccessorActorId'
+       *   display name: 'MigrationNotesDigest'
        */
-      successorActorId: $PropertyDef<'string', 'nullable', 'single'>;
+      migrationNotesDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SuccessorManifestPath'
+       *   display name: 'OntologyVerificationState'
        */
-      successorManifestPath: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceActor'
+       */
+      sourceActor: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Status'
+       */
+      status: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetActor'
+       */
+      targetActor: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -240,12 +285,6 @@ export interface MigrationRecord extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VerifiedAt'
-       */
-      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
     rid: 'ri.MigrationRecord';
     status: 'ACTIVE';

@@ -17,24 +17,34 @@ import type {
 
 export namespace AttestationGate {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'defaultPolicy'
+    | 'currentAttestations'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'gateId'
+    | 'gateOpen'
     | 'governanceStatus'
-    | 'isActive'
-    | 'requiredAttestationCount'
-    | 'sourceFile'
-    | 'sourceSizeBytes'
+    | 'lastEvaluated'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'requiredAttestations'
+    | 'sourceFileDigest'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly actorDescriptor: $SingleLinkAccessor<ActorDescriptor>;
+    readonly governingActor: $SingleLinkAccessor<ActorDescriptor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -44,9 +54,9 @@ export namespace AttestationGate {
     /**
      *   property status: active
      *
-     *   display name: 'DefaultPolicy'
+     *   display name: 'CurrentAttestations'
      */
-    readonly defaultPolicy: $PropType['string'] | undefined;
+    readonly currentAttestations: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -68,33 +78,51 @@ export namespace AttestationGate {
     /**
      *   property status: active
      *
+     *   display name: 'GateId'
+     */
+    readonly gateId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'GateOpen'
+     */
+    readonly gateOpen: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'LastEvaluated'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly lastEvaluated: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RequiredAttestationCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly requiredAttestationCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceFile'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sourceFile: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceSizeBytes'
+     *   display name: 'RequiredAttestations'
      */
-    readonly sourceSizeBytes: $PropType['integer'] | undefined;
+    readonly requiredAttestations: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceFileDigest'
+     */
+    readonly sourceFileDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,8 +165,8 @@ export interface AttestationGate extends $ObjectTypeDefinition {
     strictProps: AttestationGate.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AttestationGate';
-    description: 'The deny-by-default gate in murakumo.kotoba that blocks all effects unless seven attestations are present.';
-    displayName: 'Attestation Gate (Murakumo)';
+    description: 'The deny-by-default gate requiring all seven attestations before any effect is emitted.';
+    displayName: 'Attestation Gate';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,18 +174,24 @@ export interface AttestationGate extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      actorDescriptor: $ObjectMetadata.Link<ActorDescriptor, false>;
+      governingActor: $ObjectMetadata.Link<ActorDescriptor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,9 +201,9 @@ export interface AttestationGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DefaultPolicy'
+       *   display name: 'CurrentAttestations'
        */
-      defaultPolicy: $PropertyDef<'string', 'nullable', 'single'>;
+      currentAttestations: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,33 +225,51 @@ export interface AttestationGate extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'GateId'
+       */
+      gateId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'GateOpen'
+       */
+      gateOpen: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'LastEvaluated'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastEvaluated: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RequiredAttestationCount'
+       *   display name: 'OntologyVerificationState'
        */
-      requiredAttestationCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceFile'
+       *   display name: 'RepositoryAnchorId'
        */
-      sourceFile: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceSizeBytes'
+       *   display name: 'RequiredAttestations'
        */
-      sourceSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      requiredAttestations: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceFileDigest'
+       */
+      sourceFileDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-oil-refining under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,22 +128,25 @@ export const objActorDescriptor = defineObject({
   apiName: "ActorDescriptor",
   displayName: "Actor Descriptor",
   pluralDisplayName: "Actor Descriptors",
-  description: "The JSON-LD manifest that declares what the oil-refining actor is, what it requires, and which pipeline it owns.",
+  description: "The JSON-LD manifest declaring what the oil-refining actor is, what it requires, and which pipeline segment it owns.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     actorId: str(),
-    manifestSizeBytes: int(),
-    didDocumentSizeBytes: int(),
-    declaredSegment: str(),
-    isSuperseded: bool(),
-    lastVerifiedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    displayName: str(),
+    pipelineSegment: str(),
+    manifestDigest: str(),
+    didDocumentDigest: str(),
+    supersededBy: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -107,23 +154,27 @@ export const objActorDescriptor = defineObject({
 
 export const objAttestationGate = defineObject({
   apiName: "AttestationGate",
-  displayName: "Attestation Gate (Murakumo)",
-  pluralDisplayName: "Attestation Gate (Murakumo)s",
-  description: "The deny-by-default gate in murakumo.kotoba that blocks all effects unless seven attestations are present.",
+  displayName: "Attestation Gate",
+  pluralDisplayName: "Attestation Gates",
+  description: "The deny-by-default gate requiring all seven attestations before any effect is emitted.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sourceFile: str(),
-    sourceSizeBytes: int(),
-    requiredAttestationCount: int(),
-    defaultPolicy: str(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    gateId: str(),
+    requiredAttestations: int(),
+    currentAttestations: int(),
+    gateOpen: bool(),
+    lastEvaluated: ts(),
+    sourceFileDigest: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -133,22 +184,25 @@ export const objMigrationRecord = defineObject({
   apiName: "MigrationRecord",
   displayName: "Migration Record",
   pluralDisplayName: "Migration Records",
-  description: "A record of the supersession boundary between the legacy oil-refining actor and its successor kamado.",
+  description: "Record of the supersession boundary — what was migrated, what was not, and the do-not-extend directive.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    legacyActorId: str(),
-    successorActorId: str(),
-    successorManifestPath: str(),
-    migrationStatus: str(),
-    verifiedAt: ts(),
-    allowsNewWork: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    migrationId: str(),
+    sourceActor: str(),
+    targetActor: str(),
+    migrationDate: ts(),
+    status: str(),
+    migrationNotesDigest: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -158,20 +212,24 @@ export const objPipelineSegment = defineObject({
   apiName: "PipelineSegment",
   displayName: "Pipeline Segment",
   pluralDisplayName: "Pipeline Segments",
-  description: "One of the seven oil-* pipeline segments declared across the Itonami actor ecosystem.",
+  description: "One of the seven oil-* pipeline segments declared in the actor manifest.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     segmentName: str(),
-    isMetaActor: bool(),
+    segmentRole: str(),
     hasMigrationNotes: bool(),
-    declaredOwnerActorId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isOwnedByThisActor: bool(),
+    declarationTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -181,20 +239,24 @@ export const objYieldModelDeclaration = defineObject({
   apiName: "YieldModelDeclaration",
   displayName: "Yield Model Declaration",
   pluralDisplayName: "Yield Model Declarations",
-  description: "A declaration of what a yield (歩留まり) data model would look like if it existed — currently absent from the repository.",
+  description: "Declaration of the yield (歩留まり) data model scope — what is declared versus what is absent.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    conceptName: str(),
-    existsInRepo: bool(),
-    mentionedInProseOnly: bool(),
-    expectedFields: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    modelId: str(),
+    modelScope: str(),
+    hasOperationalData: bool(),
+    hasGraphAccess: bool(),
+    declarationTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,51 +266,54 @@ export const objRepositoryArtifact = defineObject({
   apiName: "RepositoryArtifact",
   displayName: "Repository Artifact",
   pluralDisplayName: "Repository Artifacts",
-  description: "A file or directory artifact tracked within the cloud-itonami/app-itonami-oil-refining repository.",
+  description: "A tracked artifact within the repository with its integrity digest and governance status.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    filePath: str(),
-    fileSizeBytes: int(),
-    artifactCategory: str(),
-    isExecutable: bool(),
-    lastModifiedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    artifactPath: str(),
+    artifactDigest: str(),
+    artifactSizeBytes: int(),
+    isGoverned: bool(),
+    lastVerified: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkActorDescriptorHasAttestationGate = defineLink({
-  apiName: "actorDescriptorHasAttestationGate",
+export const linkActorHasAttestationGate = defineLink({
+  apiName: "actorHasAttestationGate",
   one: {
     object: objActorDescriptor,
     metadata: {
-      apiName: "attestationGates",
-      displayName: "attestationGates",
-      pluralDisplayName: "attestationGates",
+      apiName: "gates",
+      displayName: "gates",
+      pluralDisplayName: "gates",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objAttestationGate,
     metadata: {
-      apiName: "actorDescriptor",
-      displayName: "actorDescriptor",
-      pluralDisplayName: "actorDescriptor",
+      apiName: "governingActor",
+      displayName: "governingActor",
+      pluralDisplayName: "governingActor",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkActorDescriptorSupersededByMigration = defineLink({
-  apiName: "actorDescriptorSupersededByMigration",
+export const linkActorHasMigrationRecord = defineLink({
+  apiName: "actorHasMigrationRecord",
   one: {
     object: objActorDescriptor,
     metadata: {
@@ -261,27 +326,18 @@ export const linkActorDescriptorSupersededByMigration = defineLink({
   toMany: {
     object: objMigrationRecord,
     metadata: {
-      apiName: "actorDescriptor",
-      displayName: "actorDescriptor",
-      pluralDisplayName: "actorDescriptor",
+      apiName: "migratedActor",
+      displayName: "migratedActor",
+      pluralDisplayName: "migratedActor",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkPipelineSegmentOwnedByActor = defineLink({
-  apiName: "pipelineSegmentOwnedByActor",
+export const linkActorDeclaresPipelineSegment = defineLink({
+  apiName: "actorDeclaresPipelineSegment",
   one: {
-    object: objPipelineSegment,
-    metadata: {
-      apiName: "actorDescriptors",
-      displayName: "actorDescriptors",
-      pluralDisplayName: "actorDescriptors",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objActorDescriptor,
     metadata: {
       apiName: "pipelineSegments",
@@ -290,22 +346,54 @@ export const linkPipelineSegmentOwnedByActor = defineLink({
       visibility: "NORMAL",
     },
   },
+  toMany: {
+    object: objPipelineSegment,
+    metadata: {
+      apiName: "declaringActor",
+      displayName: "declaringActor",
+      pluralDisplayName: "declaringActor",
+      visibility: "NORMAL",
+    },
+  },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkMigrationRecordCoversSegment = defineLink({
-  apiName: "migrationRecordCoversSegment",
+export const linkActorDeclaresYieldModel = defineLink({
+  apiName: "actorDeclaresYieldModel",
   one: {
-    object: objMigrationRecord,
+    object: objActorDescriptor,
     metadata: {
-      apiName: "pipelineSegments",
-      displayName: "pipelineSegments",
-      pluralDisplayName: "pipelineSegments",
+      apiName: "yieldModelDeclarations",
+      displayName: "yieldModelDeclarations",
+      pluralDisplayName: "yieldModelDeclarations",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objPipelineSegment,
+    object: objYieldModelDeclaration,
+    metadata: {
+      apiName: "declaringActor",
+      displayName: "declaringActor",
+      pluralDisplayName: "declaringActor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkMigrationRecordCoversArtifact = defineLink({
+  apiName: "migrationRecordCoversArtifact",
+  one: {
+    object: objMigrationRecord,
+    metadata: {
+      apiName: "coveredArtifacts",
+      displayName: "coveredArtifacts",
+      pluralDisplayName: "coveredArtifacts",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objRepositoryArtifact,
     metadata: {
       apiName: "migrationRecord",
       displayName: "migrationRecord",
@@ -316,40 +404,63 @@ export const linkMigrationRecordCoversSegment = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkRepositoryArtifactBelongsToSegment = defineLink({
-  apiName: "repositoryArtifactBelongsToSegment",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "oilRefiningActorGovernanceToRepositoryAnchor",
   one: {
-    object: objRepositoryArtifact,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "pipelineSegments",
-      displayName: "pipelineSegments",
-      pluralDisplayName: "pipelineSegments",
+      apiName: "oilRefiningActorGovernanceGovernedRecords",
+      displayName: "oilRefiningActorGovernanceGovernedRecords",
+      pluralDisplayName: "oilRefiningActorGovernanceGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objPipelineSegment,
+    object: objActorDescriptor,
     metadata: {
-      apiName: "repositoryArtifacts",
-      displayName: "repositoryArtifacts",
-      pluralDisplayName: "repositoryArtifacts",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "oilRefiningActorGovernanceToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "oilRefiningActorGovernanceDomainItems",
+      displayName: "oilRefiningActorGovernanceDomainItems",
+      pluralDisplayName: "oilRefiningActorGovernanceDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objActorDescriptor,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionVerifyActorDescriptorIntegrity = defineCreateObjectAction({
   objectType: objActorDescriptor,
   apiName: "verify-actor-descriptor-integrity",
   displayName: "Verify Actor Descriptor Integrity",
-  description: "Re-verify the actor-manifest.jsonld and .well-known/did.json against known checksums and update lastVerifiedAt.",
+  description: "Recompute SHA-256 digests of actor-manifest.jsonld and .well-known/did.json and compare against stored values.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     actorId: reqStr(),
-    manifestSizeBytes: reqInt(),
-    didDocumentSizeBytes: reqInt(),
+    displayName: reqStr(),
+    pipelineSegment: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -362,13 +473,13 @@ export const actionConfirmSupersessionBoundary = defineCreateObjectAction({
   objectType: objMigrationRecord,
   apiName: "confirm-supersession-boundary",
   displayName: "Confirm Supersession Boundary",
-  description: "Re-confirm that the successor actor kamado still declares :actor/supersedes for this legacy actor and update verifiedAt.",
+  description: "Confirm that the successor actor (kamado) has declared :actor/supersedes and lock the migration record.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    legacyActorId: reqStr(),
-    successorActorId: reqStr(),
-    successorManifestPath: reqStr(),
+    migrationId: reqStr(),
+    sourceActor: reqStr(),
+    targetActor: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -377,17 +488,17 @@ export const actionConfirmSupersessionBoundary = defineCreateObjectAction({
   },
 });
 
-export const actionAuditAttestationGatePolicy = defineCreateObjectAction({
-  objectType: objAttestationGate,
-  apiName: "audit-attestation-gate-policy",
-  displayName: "Audit Attestation Gate Policy",
-  description: "Validate that the murakumo.kotoba gate still requires exactly the declared number of attestations and that deny-by-default is enforced.",
+export const actionBlockNewWorkOnLegacy = defineCreateObjectAction({
+  objectType: objActorDescriptor,
+  apiName: "block-new-work-on-legacy",
+  displayName: "Block New Work on Legacy",
+  description: "Set isSuperseded=true and prevent any new pipeline segment or yield model declarations from being added.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sourceFile: reqStr(),
-    sourceSizeBytes: reqInt(),
-    requiredAttestationCount: reqInt(),
+    actorId: reqStr(),
+    displayName: reqStr(),
+    pipelineSegment: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -400,13 +511,13 @@ export const actionRegisterYieldModelGap = defineCreateObjectAction({
   objectType: objYieldModelDeclaration,
   apiName: "register-yield-model-gap",
   displayName: "Register Yield Model Gap",
-  description: "Record or update the known absence of a concrete yield (歩留まり) data model in this repository.",
+  description: "Record that the yield data model is declared but absent — no operational data, no graph, no implementation.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    conceptName: reqStr(),
-    existsInRepo: reqBool(),
-    mentionedInProseOnly: reqBool(),
+    modelId: reqStr(),
+    modelScope: reqStr(),
+    hasOperationalData: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -415,17 +526,17 @@ export const actionRegisterYieldModelGap = defineCreateObjectAction({
   },
 });
 
-export const actionBlockNewWorkOnLegacy = defineCreateObjectAction({
-  objectType: objMigrationRecord,
-  apiName: "block-new-work-on-legacy",
-  displayName: "Block New Work on Legacy Actor",
-  description: "Enforce the do-not-extend directive by setting allowsNewWork to false and logging the enforcement event.",
+export const actionAuditAttestationGatePolicy = defineCreateObjectAction({
+  objectType: objAttestationGate,
+  apiName: "audit-attestation-gate-policy",
+  displayName: "Audit Attestation Gate Policy",
+  description: "Re-evaluate all seven required attestations and update gateOpen status accordingly.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    legacyActorId: reqStr(),
-    successorActorId: reqStr(),
-    successorManifestPath: reqStr(),
+    gateId: reqStr(),
+    requiredAttestations: reqInt(),
+    currentAttestations: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

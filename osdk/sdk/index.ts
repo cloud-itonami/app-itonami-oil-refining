@@ -13,7 +13,9 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   ActorDescriptor,
   AttestationGate,
+  RepositoryAnchor,
   MigrationRecord,
+  SekaiShushuDomain,
   PipelineSegment,
   RepositoryArtifact,
   YieldModelDeclaration,

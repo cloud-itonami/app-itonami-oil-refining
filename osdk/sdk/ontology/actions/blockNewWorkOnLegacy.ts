@@ -11,17 +11,35 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace blockNewWorkOnLegacy {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    allowsNewWork: {
-      displayName: 'AllowsNewWork';
+    actorId: {
+      displayName: 'ActorId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    didDocumentDigest: {
+      displayName: 'DidDocumentDigest';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    displayName: {
+      displayName: 'DisplayName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -47,28 +65,34 @@ export namespace blockNewWorkOnLegacy {
       nullable: false;
       type: 'string';
     };
-    legacyActorId: {
-      displayName: 'LegacyActorId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    migrationStatus: {
-      displayName: 'MigrationStatus';
+    manifestDigest: {
+      displayName: 'ManifestDigest';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    successorActorId: {
-      displayName: 'SuccessorActorId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    pipelineSegment: {
+      displayName: 'PipelineSegment';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    successorManifestPath: {
-      displayName: 'SuccessorManifestPath';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    supersededBy: {
+      displayName: 'SupersededBy';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -83,21 +107,21 @@ export namespace blockNewWorkOnLegacy {
       nullable: false;
       type: 'string';
     };
-    verifiedAt: {
-      displayName: 'VerifiedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
   };
 
   /**
-   * Enforce the do-not-extend directive by setting allowsNewWork to false and logging the enforcement event.
+   * Set isSuperseded=true and prevent any new pipeline segment or yield model declarations from being added.
    */
   export interface Params {
-    readonly allowsNewWork?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly actorId: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly didDocumentDigest?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly displayName: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -107,25 +131,25 @@ export namespace blockNewWorkOnLegacy {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly legacyActorId: ActionParam.PrimitiveType<'string'>;
+    readonly manifestDigest?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly migrationStatus?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly successorActorId: ActionParam.PrimitiveType<'string'>;
+    readonly pipelineSegment: ActionParam.PrimitiveType<'string'>;
 
-    readonly successorManifestPath: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly supersededBy?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly verifiedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Enforce the do-not-extend directive by setting allowsNewWork to false and logging the enforcement event.
+     * Set isSuperseded=true and prevent any new pipeline segment or yield model declarations from being added.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: blockNewWorkOnLegacy.Params,
@@ -140,33 +164,36 @@ export namespace blockNewWorkOnLegacy {
 }
 
 /**
- * Enforce the do-not-extend directive by setting allowsNewWork to false and logging the enforcement event.
+ * Set isSuperseded=true and prevent any new pipeline segment or yield model declarations from being added.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"boolean">} [allowsNewWork]
+ * @param {ActionParam.PrimitiveType<"string">} actorId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} [didDocumentDigest]
+ * @param {ActionParam.PrimitiveType<"string">} displayName
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} legacyActorId
- * @param {ActionParam.PrimitiveType<"string">} [migrationStatus]
- * @param {ActionParam.PrimitiveType<"string">} successorActorId
- * @param {ActionParam.PrimitiveType<"string">} successorManifestPath
+ * @param {ActionParam.PrimitiveType<"string">} [manifestDigest]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} pipelineSegment
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [supersededBy]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"timestamp">} [verifiedAt]
  */
 export interface blockNewWorkOnLegacy extends ActionDefinition<blockNewWorkOnLegacy.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'blockNewWorkOnLegacy';
-    description: 'Enforce the do-not-extend directive by setting allowsNewWork to false and logging the enforcement event.';
-    displayName: 'Block New Work on Legacy Actor';
+    description: 'Set isSuperseded=true and prevent any new pipeline segment or yield model declarations from being added.';
+    displayName: 'Block New Work on Legacy';
     modifiedEntities: {
-      MigrationRecord: {
+      ActorDescriptor: {
         created: true;
         modified: false;
       };

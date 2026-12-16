@@ -11,16 +11,22 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerYieldModelGap {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    conceptName: {
-      displayName: 'ConceptName';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
+      type: 'timestamp';
+    };
+    declarationTimestamp: {
+      displayName: 'DeclarationTimestamp';
+      multiplicity: false;
+      nullable: true;
       type: 'timestamp';
     };
     egressPermitted: {
@@ -41,29 +47,47 @@ export namespace registerYieldModelGap {
       nullable: false;
       type: 'string';
     };
-    existsInRepo: {
-      displayName: 'ExistsInRepo';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    expectedFields: {
-      displayName: 'ExpectedFields';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    mentionedInProseOnly: {
-      displayName: 'MentionedInProseOnly';
+    hasGraphAccess: {
+      displayName: 'HasGraphAccess';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    hasOperationalData: {
+      displayName: 'HasOperationalData';
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    modelId: {
+      displayName: 'ModelId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    modelScope: {
+      displayName: 'ModelScope';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,12 +104,14 @@ export namespace registerYieldModelGap {
   };
 
   /**
-   * Record or update the known absence of a concrete yield (歩留まり) data model in this repository.
+   * Record that the yield data model is declared but absent — no operational data, no graph, no implementation.
    */
   export interface Params {
-    readonly conceptName: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly declarationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -93,13 +119,19 @@ export namespace registerYieldModelGap {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly existsInRepo: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly expectedFields?: ActionParam.PrimitiveType<'string'> | null;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly mentionedInProseOnly: ActionParam.PrimitiveType<'boolean'>;
+    readonly hasGraphAccess?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly hasOperationalData: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly modelId: ActionParam.PrimitiveType<'string'>;
+
+    readonly modelScope: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace registerYieldModelGap {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record or update the known absence of a concrete yield (歩留まり) data model in this repository.
+     * Record that the yield data model is declared but absent — no operational data, no graph, no implementation.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerYieldModelGap.Params,
@@ -124,28 +156,32 @@ export namespace registerYieldModelGap {
 }
 
 /**
- * Record or update the known absence of a concrete yield (歩留まり) data model in this repository.
+ * Record that the yield data model is declared but absent — no operational data, no graph, no implementation.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} conceptName
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} [declarationTimestamp]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"boolean">} existsInRepo
- * @param {ActionParam.PrimitiveType<"string">} [expectedFields]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} mentionedInProseOnly
+ * @param {ActionParam.PrimitiveType<"boolean">} [hasGraphAccess]
+ * @param {ActionParam.PrimitiveType<"boolean">} hasOperationalData
+ * @param {ActionParam.PrimitiveType<"string">} modelId
+ * @param {ActionParam.PrimitiveType<"string">} modelScope
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerYieldModelGap extends ActionDefinition<registerYieldModelGap.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerYieldModelGap';
-    description: 'Record or update the known absence of a concrete yield (歩留まり) data model in this repository.';
+    description: 'Record that the yield data model is declared but absent — no operational data, no graph, no implementation.';
     displayName: 'Register Yield Model Gap';
     modifiedEntities: {
       YieldModelDeclaration: {

@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.oilrefiningactordescriptor.ontology
+(ontology cloud.itonami.oilrefiningactorgovernance.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-oil-refining")
-  (:iri-base "https://itonami.cloud/ns/oil-refining-actor-descriptor#")
+  (:iri-base "https://itonami.cloud/ns/oil-refining-actor-governance#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :oil-refining-actor-descriptor/ActorDescriptor
+  (class :oil-refining-actor-governance/ActorDescriptor
     (:extends [:kotoba/Resource])
-    (:implements [:oil-refining-actor-descriptor/DomainGovernedArtifact])
-    (:primary-key :oil-refining-actor-descriptor/entityId)
-    (:required [:oil-refining-actor-descriptor/entityId :oil-refining-actor-descriptor/actorId :oil-refining-actor-descriptor/manifestSizeBytes :oil-refining-actor-descriptor/didDocumentSizeBytes :oil-refining-actor-descriptor/declaredSegment :oil-refining-actor-descriptor/isSuperseded :oil-refining-actor-descriptor/lastVerifiedAt])
-    (:invariant "If isSuperseded is true on an ActorDescriptor, then all linked MigrationRecords must have allowsNewWork equal to false.")
-    (:meaning "Enforces that a superseded actor descriptor cannot receive new work assignments."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :oil-refining-actor-governance/entityId)
+    (:required [:oil-refining-actor-governance/entityId :oil-refining-actor-governance/actorId :oil-refining-actor-governance/displayName :oil-refining-actor-governance/pipelineSegment :oil-refining-actor-governance/manifestDigest :oil-refining-actor-governance/didDocumentDigest :oil-refining-actor-governance/supersededBy])
+    (:invariant "If isSuperseded is true, then no new PipelineSegment or YieldModelDeclaration may be created for this ActorDescriptor.")
+    (:meaning "Enforces that a superseded actor cannot receive new declarations or extensions."))
 
-  (class :oil-refining-actor-descriptor/AttestationGate
+  (class :oil-refining-actor-governance/AttestationGate
     (:extends [:kotoba/Resource])
-    (:implements [:oil-refining-actor-descriptor/DomainGovernedArtifact])
-    (:primary-key :oil-refining-actor-descriptor/entityId)
-    (:required [:oil-refining-actor-descriptor/entityId :oil-refining-actor-descriptor/sourceFile :oil-refining-actor-descriptor/sourceSizeBytes :oil-refining-actor-descriptor/requiredAttestationCount :oil-refining-actor-descriptor/defaultPolicy :oil-refining-actor-descriptor/isActive])
-    (:invariant "For any AttestationGate, if the count of satisfied attestations is less than requiredAttestationCount, then defaultPolicy must be deny.")
-    (:meaning "Guarantees that no effect can be emitted without the full set of attestations."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :oil-refining-actor-governance/entityId)
+    (:required [:oil-refining-actor-governance/entityId :oil-refining-actor-governance/gateId :oil-refining-actor-governance/requiredAttestations :oil-refining-actor-governance/currentAttestations :oil-refining-actor-governance/gateOpen :oil-refining-actor-governance/lastEvaluated :oil-refining-actor-governance/sourceFileDigest])
+    (:invariant "If currentAttestations < requiredAttestations, then gateOpen must be false and no effects may be emitted.")
+    (:meaning "Enforces deny-by-default semantics for the murakumo gate."))
 
-  (class :oil-refining-actor-descriptor/MigrationRecord
+  (class :oil-refining-actor-governance/MigrationRecord
     (:extends [:kotoba/Resource])
-    (:implements [:oil-refining-actor-descriptor/DomainGovernedArtifact])
-    (:primary-key :oil-refining-actor-descriptor/entityId)
-    (:required [:oil-refining-actor-descriptor/entityId :oil-refining-actor-descriptor/legacyActorId :oil-refining-actor-descriptor/successorActorId :oil-refining-actor-descriptor/successorManifestPath :oil-refining-actor-descriptor/migrationStatus :oil-refining-actor-descriptor/verifiedAt :oil-refining-actor-descriptor/allowsNewWork])
-    (:invariant "For any PipelineSegment, the count of linked ActorDescriptors via pipelineSegmentOwnedByActor must be exactly one.")
-    (:meaning "Ensures each pipeline segment is owned by exactly one actor descriptor."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :oil-refining-actor-governance/entityId)
+    (:required [:oil-refining-actor-governance/entityId :oil-refining-actor-governance/migrationId :oil-refining-actor-governance/sourceActor :oil-refining-actor-governance/targetActor :oil-refining-actor-governance/migrationDate :oil-refining-actor-governance/status :oil-refining-actor-governance/migrationNotesDigest])
+    (:invariant "For any ActorDescriptor, no two PipelineSegment records may share the same segmentName.")
+    (:meaning "Ensures each of the seven oil-* segments is declared exactly once per actor."))
 
-  (class :oil-refining-actor-descriptor/PipelineSegment
+  (class :oil-refining-actor-governance/PipelineSegment
     (:extends [:kotoba/Resource])
-    (:implements [:oil-refining-actor-descriptor/DomainGovernedArtifact])
-    (:primary-key :oil-refining-actor-descriptor/entityId)
-    (:required [:oil-refining-actor-descriptor/entityId :oil-refining-actor-descriptor/segmentName :oil-refining-actor-descriptor/isMetaActor :oil-refining-actor-descriptor/hasMigrationNotes :oil-refining-actor-descriptor/declaredOwnerActorId])
-    (:invariant "For any YieldModelDeclaration, existsInRepo must always be false and mentionedInProseOnly must always be true.")
-    (:meaning "Tracks the known gap where yield (歩留まり) exists only as prose and names, not as a data model."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :oil-refining-actor-governance/entityId)
+    (:required [:oil-refining-actor-governance/entityId :oil-refining-actor-governance/segmentName :oil-refining-actor-governance/segmentRole :oil-refining-actor-governance/hasMigrationNotes :oil-refining-actor-governance/isOwnedByThisActor :oil-refining-actor-governance/declarationTimestamp])
+    (:invariant "Once a MigrationRecord has status 'do-not-extend', its fields are immutable.")
+    (:meaning "Prevents modification of migration records once confirmed."))
 
-  (class :oil-refining-actor-descriptor/YieldModelDeclaration
+  (class :oil-refining-actor-governance/YieldModelDeclaration
     (:extends [:kotoba/Resource])
-    (:implements [:oil-refining-actor-descriptor/DomainGovernedArtifact])
-    (:primary-key :oil-refining-actor-descriptor/entityId)
-    (:required [:oil-refining-actor-descriptor/entityId :oil-refining-actor-descriptor/conceptName :oil-refining-actor-descriptor/existsInRepo :oil-refining-actor-descriptor/mentionedInProseOnly :oil-refining-actor-descriptor/expectedFields])
-    (:invariant "Across all PipelineSegment records, the count of segments where hasMigrationNotes is true must be exactly one.")
-    (:meaning "Enforces that among the seven oil-* segments, only one carries a MIGRATION-NOTES.md file."))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :oil-refining-actor-governance/entityId)
+    (:required [:oil-refining-actor-governance/entityId :oil-refining-actor-governance/modelId :oil-refining-actor-governance/modelScope :oil-refining-actor-governance/hasOperationalData :oil-refining-actor-governance/hasGraphAccess :oil-refining-actor-governance/declarationTimestamp])
+    (:invariant "Every RepositoryArtifact must have a non-empty artifactDigest and artifactSizeBytes > 0.")
+    (:meaning "Guarantees that repository artifacts are tracked by content digest."))
 
-  (class :oil-refining-actor-descriptor/RepositoryArtifact
+  (class :oil-refining-actor-governance/RepositoryArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:oil-refining-actor-descriptor/DomainGovernedArtifact])
-    (:primary-key :oil-refining-actor-descriptor/entityId)
-    (:required [:oil-refining-actor-descriptor/entityId :oil-refining-actor-descriptor/filePath :oil-refining-actor-descriptor/fileSizeBytes :oil-refining-actor-descriptor/artifactCategory :oil-refining-actor-descriptor/isExecutable :oil-refining-actor-descriptor/lastModifiedAt])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :oil-refining-actor-governance/entityId)
+    (:required [:oil-refining-actor-governance/entityId :oil-refining-actor-governance/artifactPath :oil-refining-actor-governance/artifactDigest :oil-refining-actor-governance/artifactSizeBytes :oil-refining-actor-governance/isGoverned :oil-refining-actor-governance/lastVerified])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A file or directory artifact tracked within the cloud-itonami/app-itonami-oil-refining repository."))
+    (:meaning "A tracked artifact within the repository with its integrity digest and governance status."))
 
-  (relation :oil-refining-actor-descriptor/actorDescriptorHasAttestationGate
-    (:from :oil-refining-actor-descriptor/ActorDescriptor)
-    (:to :oil-refining-actor-descriptor/AttestationGate)
-    (:foreign-key :oil-refining-actor-descriptor/entityId))
+  (relation :oil-refining-actor-governance/actorHasAttestationGate
+    (:from :oil-refining-actor-governance/ActorDescriptor)
+    (:to :oil-refining-actor-governance/AttestationGate)
+    (:foreign-key :oil-refining-actor-governance/entityId))
 
-  (relation :oil-refining-actor-descriptor/actorDescriptorSupersededByMigration
-    (:from :oil-refining-actor-descriptor/ActorDescriptor)
-    (:to :oil-refining-actor-descriptor/MigrationRecord)
-    (:foreign-key :oil-refining-actor-descriptor/entityId))
+  (relation :oil-refining-actor-governance/actorHasMigrationRecord
+    (:from :oil-refining-actor-governance/ActorDescriptor)
+    (:to :oil-refining-actor-governance/MigrationRecord)
+    (:foreign-key :oil-refining-actor-governance/entityId))
 
-  (relation :oil-refining-actor-descriptor/pipelineSegmentOwnedByActor
-    (:from :oil-refining-actor-descriptor/PipelineSegment)
-    (:to :oil-refining-actor-descriptor/ActorDescriptor)
-    (:foreign-key :oil-refining-actor-descriptor/entityId))
+  (relation :oil-refining-actor-governance/actorDeclaresPipelineSegment
+    (:from :oil-refining-actor-governance/ActorDescriptor)
+    (:to :oil-refining-actor-governance/PipelineSegment)
+    (:foreign-key :oil-refining-actor-governance/entityId))
 
-  (relation :oil-refining-actor-descriptor/migrationRecordCoversSegment
-    (:from :oil-refining-actor-descriptor/MigrationRecord)
-    (:to :oil-refining-actor-descriptor/PipelineSegment)
-    (:foreign-key :oil-refining-actor-descriptor/entityId))
+  (relation :oil-refining-actor-governance/actorDeclaresYieldModel
+    (:from :oil-refining-actor-governance/ActorDescriptor)
+    (:to :oil-refining-actor-governance/YieldModelDeclaration)
+    (:foreign-key :oil-refining-actor-governance/entityId))
 
-  (relation :oil-refining-actor-descriptor/repositoryArtifactBelongsToSegment
-    (:from :oil-refining-actor-descriptor/RepositoryArtifact)
-    (:to :oil-refining-actor-descriptor/PipelineSegment)
-    (:foreign-key :oil-refining-actor-descriptor/entityId))
+  (relation :oil-refining-actor-governance/migrationRecordCoversArtifact
+    (:from :oil-refining-actor-governance/MigrationRecord)
+    (:to :oil-refining-actor-governance/RepositoryArtifact)
+    (:foreign-key :oil-refining-actor-governance/entityId))
 
-  (action :oil-refining-actor-descriptor/verify-actor-descriptor-integrity
-    (:target :oil-refining-actor-descriptor/ActorDescriptor)
+  (cross-relation :oil-refining-actor-governance/oilRefiningActorGovernanceToRepositoryAnchor
+    (:from :oil-refining-actor-governance/ActorDescriptor)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :oil-refining-actor-governance/repositoryAnchorId))
+
+  (cross-relation :oil-refining-actor-governance/oilRefiningActorGovernanceToCanonicalParent
+    (:from :oil-refining-actor-governance/ActorDescriptor)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :oil-refining-actor-governance/canonicalTargetId))
+
+  (action :oil-refining-actor-governance/verify-actor-descriptor-integrity
+    (:target :oil-refining-actor-governance/ActorDescriptor)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Re-verify the actor-manifest.jsonld and .well-known/did.json against known checksums and update lastVerifiedAt."))
+    (:meaning "Recompute SHA-256 digests of actor-manifest.jsonld and .well-known/did.json and compare against stored values."))
 
-  (action :oil-refining-actor-descriptor/confirm-supersession-boundary
-    (:target :oil-refining-actor-descriptor/MigrationRecord)
+  (action :oil-refining-actor-governance/confirm-supersession-boundary
+    (:target :oil-refining-actor-governance/MigrationRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Re-confirm that the successor actor kamado still declares :actor/supersedes for this legacy actor and update verifiedAt."))
+    (:meaning "Confirm that the successor actor (kamado) has declared :actor/supersedes and lock the migration record."))
 
-  (action :oil-refining-actor-descriptor/audit-attestation-gate-policy
-    (:target :oil-refining-actor-descriptor/AttestationGate)
+  (action :oil-refining-actor-governance/block-new-work-on-legacy
+    (:target :oil-refining-actor-governance/ActorDescriptor)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Validate that the murakumo.kotoba gate still requires exactly the declared number of attestations and that deny-by-default is enforced."))
+    (:meaning "Set isSuperseded=true and prevent any new pipeline segment or yield model declarations from being added."))
 
-  (action :oil-refining-actor-descriptor/register-yield-model-gap
-    (:target :oil-refining-actor-descriptor/YieldModelDeclaration)
+  (action :oil-refining-actor-governance/register-yield-model-gap
+    (:target :oil-refining-actor-governance/YieldModelDeclaration)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Record or update the known absence of a concrete yield (歩留まり) data model in this repository."))
+    (:meaning "Record that the yield data model is declared but absent — no operational data, no graph, no implementation."))
 
-  (action :oil-refining-actor-descriptor/block-new-work-on-legacy
-    (:target :oil-refining-actor-descriptor/MigrationRecord)
+  (action :oil-refining-actor-governance/audit-attestation-gate-policy
+    (:target :oil-refining-actor-governance/AttestationGate)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Enforce the do-not-extend directive by setting allowsNewWork to false and logging the enforcement event."))
+    (:meaning "Re-evaluate all seven required attestations and update gateOpen status accordingly."))
 
 )
